@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DanyaM Еда — Быстрый заказ из ресторанов и магазинов</title>
+    <style>
+        :root {
+            --primary: #FCE000;
+            --primary-hover: #f2d600;
+            --dark: #21201F;
+            --gray-bg: #F5F4F2;
+            --text-muted: #8A8784;
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--gray-bg);
+            color: var(--dark);
+            padding-bottom: 100px;
+        }
+
+        header {
+            background: #fff;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo span {
+            background: var(--primary);
+            padding: 4px 10px;
+            border-radius: 10px;
+        }
+
+        .cart-btn {
+            background: var(--primary);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cart-btn:hover { background: var(--primary-hover); }
+
+        .container {
+            max-width: 1100px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .filter-btn {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+
+        .filter-btn.active {
+            background: var(--dark);
+            color: #fff;
+            border-color: var(--dark);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+
+        .card-img {
+            width: 100%;
+            height: 160px;
+            background: #f9f9f9;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            margin-bottom: 12px;
+        }
+
+        .card-store {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        .price { font-size: 18px; font-weight: 700; }
+
+        .add-btn {
+            background: var(--gray-bg);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .add-btn:hover { background: var(--primary); }
+
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            padding: 16px 24px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: center;
+            z-index: 9;
+        }
+
+        .order-main-btn {
+            background: var(--primary);
+            border: none;
+            width: 100%;
+            max-width: 500px;
+            padding: 16px;
+            border-radius: 14px;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .order-main-btn:disabled {
+            background: #e5e5e5;
+            color: #999;
+            cursor: not-allowed;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 16px;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal {
+            background: #fff;
+            border-radius: 24px;
+            padding: 28px 24px;
+            max-width: 440px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            animation: popIn 0.2s ease-out;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .yandex-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            background: var(--primary);
+            color: var(--dark);
+            text-decoration: none;
+            padding: 16px;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 18px;
+            transition: 0.2s;
+        }
+
+        .yandex-btn:hover { background: var(--primary-hover); }
+
+        .divider {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 14px;
+            font-weight: 500;
+        }
+
+        .partners-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .partner-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 8px;
+            border: 1px solid #ececec;
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--dark);
+            font-size: 12px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .partner-card:hover {
+            border-color: var(--dark);
+            background: #fafafa;
+        }
+
+        .partner-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">DanyaM <span>Еда</span></div>
+    <button class="cart-btn" onclick="openOrderModal()">
+        🛒 <span id="header-total">0 ₽</span>
+    </button>
+</header>
+
+<div class="container">
+    <div class="filters">
+        <button class="filter-btn active" onclick="filterMenu('all', this)">Все заведения</button>
+        <button class="filter-btn" onclick="filterMenu('Вкусно — и точка', this)">Вкусно — и точка</button>
+        <button class="filter-btn" onclick="filterMenu('Перекрёсток', this)">Перекрёсток</button>
+        <button class="filter-btn" onclick="filterMenu('Пятёрочка', this)">Пятёрочка</button>
+    </div>
+
+    <div class="grid" id="menu-grid"></div>
+</div>
+
+<div class="bottom-bar">
+    <button class="order-main-btn" id="main-order-btn" disabled onclick="openOrderModal()">
+        Выберите блюда для заказа
+    </button>
+</div>
+
+<div class="modal-overlay" id="order-modal">
+    <div class="modal">
+        <button class="close-modal" onclick="closeOrderModal()">×</button>
+        <div class="modal-title">Ваш заказ <span id="modal-total">0 ₽</span></div>
+
+        <!-- Кнопка Яндекс Еды -->
+        <a href="https://yandex.ru" target="_blank" class="yandex-btn">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+                <rect width="32" height="32" rx="8" fill="#21201F"/>
+                <path d="M17.8 8H15.6C12.5 8 10.8 9.6 10.8 12.1C10.8 14 11.7 15.1 13.4 15.8L10.5 24H13.2L16.3 15.1L15.1 14.6C13.8 14 13.3 13.3 13.3 12C13.3 10.6 14.3 9.9 15.8 9.9H16.5V24H19V8H17.8Z" fill="#FCE000"/>
+            </svg>
+            <span>Продолжить через Яндекс Еду</span>
+        </a>
+
+        <div class="divider">Или заказать в приложении заказчиков</div>
+
+        <!-- Три логотипа партнеров -->
+        <div class="partners-grid">
+            <a href="https://vkusnoitochka.ru" target="_blank" class="partner-card">
+                <div class="partner-icon" style="background: #1B4F3E;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <circle cx="7" cy="17" r="3" fill="#E84E24"/>
+                        <path d="M11 19L16 6" stroke="#F47920" stroke-width="3.5" stroke-linecap="round"/>
+                        <path d="M16 19L20 10" stroke="#F47920" stroke-width="3.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <span>Вкусно — и точка</span>
+            </a>
+
+            <a href="https://perekrestok.ru" target="_blank" class="partner-card">
+                <div class="partner-icon" style="background: #28A745;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 4C8 4 5 7 5 11C5 16 12 20 12 20C12 20 19 16 19 11C19 7 16 4 12 4Z" stroke="#fff" stroke-width="2.5"/>
+                        <path d="M12 7V15M8 11H16" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <span>Перекрёсток</span>
+            </a>
+
+            <a href="https://5ka.ru" target="_blank" class="partner-card">
+                <div class="partner-icon" style="background: #E52322;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <text x="50%" y="68%" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">5</text>
+                        <path d="M14 5C16 4 18 5 18 7C16 7 14 6 14 5Z" fill="#4CAF50"/>
+                    </svg>
+                </div>
+                <span>Пятёрочка</span>
+            </a>
+        </div>
+    </div>
+</div>
+<script>
+    const menuItems = [
+        { id: 1, store: 'Вкусно — и точка', name: 'Гранд Де Люкс', price: 245, icon: '🍔' },
+        { id: 2, store: 'Вкусно — и точка', name: 'Картофель Фри Большой', price: 119, icon: '🍟' },
+        { id: 3, store: 'Вкусно — и точка', name: 'Чикен Премьер', price: 189, icon: '🥪' },
+        { id: 4, store: 'Перекрёсток', name: 'Поке с лососем и авокадо', price: 420, icon: '🥗' },
+        { id: 5, store: 'Перекрёсток', name: 'Круассан миндальный', price: 145, icon: '🥐' },
+        { id: 6, store: 'Пятёрочка', name: 'Бананы спелые (1 кг)', price: 139, icon: '🍌' },
+        { id: 7, store: 'Пятёрочка', name: 'Пицца Пепперони замороженная', price: 299, icon: '🍕' },
+        { id: 8, store: 'Пятёрочка', name: 'Кофе Капучино из пекарни', price: 99, icon: '☕' }
+    ];
+
+    let cart = [];
+
+    function renderMenu(filter = 'all') {
+        const grid = document.getElementById('menu-grid');
+        grid.innerHTML = '';
+
+        const filtered = filter === 'all'
+            ? menuItems
+            : menuItems.filter(item => item.store === filter);
+
+        filtered.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <div>
+                    <div class="card-img">${item.icon}</div>
+                    <div class="card-store">${item.store}</div>
+                    <div class="card-title">${item.name}</div>
+                </div>
+                <div class="card-footer">
+                    <div class="price">${item.price} ₽</div>
+                    <button class="add-btn" onclick="addToCart(${item.id})">+ В корзину</button>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function filterMenu(store, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderMenu(store);
+    }
+
+    function addToCart(id) {
+        const product = menuItems.find(item => item.id === id);
+        cart.push(product);
+        updateTotals();
+    }
+
+    function updateTotals() {
+        const total = cart.reduce((sum, item) => sum + item.price, 0);
+        document.getElementById('header-total').textContent = `${total} ₽`;
+        document.getElementById('modal-total').textContent = `${total} ₽`;
+
+        const mainBtn = document.getElementById('main-order-btn');
+        if (cart.length > 0) {
+            mainBtn.disabled = false;
+            mainBtn.textContent = `Заказать • ${total} ₽`;
+        } else {
+            mainBtn.disabled = true;
+            mainBtn.textContent = 'Выберите блюда для заказа';
+        }
+    }
+
+    function openOrderModal() {
+        if (cart.length === 0) return;
+        document.getElementById('order-modal').classList.add('open');
+    }
+
+    function closeOrderModal() {
+        document.getElementById('order-modal').classList.remove('open');
+    }
+
+    document.getElementById('order-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeOrderModal();
+    });
+
+    renderMenu();
+</script>
+
+</body>
+</html>
